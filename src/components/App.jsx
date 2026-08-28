@@ -62,26 +62,24 @@ function App() {
 					</section>
 				</main>
 			</div>
-			{taskIdRemoving !== null && (
-				<ModalConfirm
-					onCancel={() => setTaskIdRemoving(null)}
-					onConfirm={() => {
-						setTaskIdRemoving(null)
-						removeTask(taskIdRemoving)
-					}}
-					message="Are you sure that you want to delete this task?"
-				/>
-			)}
-			{isOpenModalClearCompleteTasks && (
-				<ModalConfirm
-					onCancel={() => setIsOpenModalClearCompleteTasks(false)}
-					onConfirm={() => {
-						setIsOpenModalClearCompleteTasks(false)
-						removeAllCompleteTasks()
-					}}
-					message={`Are you sure that you want to delete all completed task (${tasks.filter(task => task.isComplete).length})?`}
-				/>
-			)}
+			<ModalConfirm
+				isOpen={!!taskIdRemoving}
+				onCancel={() => setTaskIdRemoving(null)}
+				onConfirm={() => {
+					setTaskIdRemoving(null)
+					removeTask(taskIdRemoving)
+				}}
+				message="Are you sure that you want to delete this task?"
+			/>
+			<ModalConfirm
+				isOpen={isOpenModalClearCompleteTasks}
+				onCancel={() => setIsOpenModalClearCompleteTasks(false)}
+				onConfirm={() => {
+					setIsOpenModalClearCompleteTasks(false)
+					removeAllCompleteTasks()
+				}}
+				message={`Are you sure that you want to delete all completed task (${tasks.filter(task => task.isComplete).length})?`}
+			/>
 		</>
 	)
 }

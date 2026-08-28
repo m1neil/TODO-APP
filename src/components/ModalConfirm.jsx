@@ -1,6 +1,38 @@
-const ModalConfirm = ({ onCancel, onConfirm, message }) => {
+import { useLayoutEffect } from 'react'
+
+const ModalConfirm = ({ isOpen, onCancel, onConfirm, message }) => {
+	const closeModal = e => {
+		const { target, type, key } = e
+		if (
+			(type === 'keyup' && key === 'Escape') ||
+			(type === 'click' && !target.closest('[data-modal-content]'))
+		) {
+			onCancel()
+		}
+	}
+
+	useLayoutEffect(() => {
+		let timeout
+		if (isOpen) {
+			document.documentElement.style.overflow = 'hidden'
+			window.addEventListener('keyup', closeModal)
+		} else {
+			timeout = setTimeout(() => {
+				document.documentElement.style.removeProperty('overflow')
+			}, 300)
+		}
+
+		return () => {
+			clearTimeout(timeout)
+			window.removeEventListener('keyup', closeModal)
+		}
+	}, [isOpen])
+
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 py-6 backdrop-blur-sm">
+		<div
+			onClick={closeModal}
+			className={`fixed inset-0 z-50 opacity-0 invisible transition-all duration-300 flex items-center justify-center bg-slate-950/55 px-4 py-6 backdrop-blur-sm ${isOpen ? 'visible opacity-100' : ''}`}
+		>
 			<div
 				data-modal-content
 				className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 text-text shadow-2xl shadow-slate-950/20"
