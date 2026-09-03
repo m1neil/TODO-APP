@@ -51,6 +51,11 @@
 	}
 }
 
+.react-datepicker__tab-loop {
+	position: absolute;
+	width: 100%;
+}
+
 .react-datepicker {
 	position: relative;
 	display: flex;

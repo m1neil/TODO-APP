@@ -1,4 +1,6 @@
-const ModalConfirm = ({ onCancel, onConfirm, message }) => {
+const ModalConfirm = ({ isOpen, onCancel, onConfirm, message }) => {
+	if (!isOpen) return null
+
 	return (
 		<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 py-6 backdrop-blur-sm">
 			<div

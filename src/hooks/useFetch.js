@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 const useFetch = (
 	baseUrl,
@@ -7,11 +7,14 @@ const useFetch = (
 	const [isLoading, setIsLoading] = useState(false)
 	const [error, setError] = useState(false)
 
-	const textError = {
-		get: 'get',
-		post: 'send',
-		put: 'update',
-	}
+	const textError = useMemo(
+		() => ({
+			get: 'get',
+			post: 'send',
+			put: 'update',
+		}),
+		[],
+	)
 
 	const request = useCallback(
 		async (method, endpoint, body) => {
@@ -30,13 +33,12 @@ const useFetch = (
 				return await response.json()
 			} catch (error) {
 				setError(error.message)
-				console.error(error)
 				throw error
 			} finally {
 				setIsLoading(false)
 			}
 		},
-		[baseUrl],
+		[baseUrl, headers, textError],
 	)
 
 	const get = useCallback(async endpoint => request('GET', endpoint), [request])
