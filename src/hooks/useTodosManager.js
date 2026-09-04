@@ -1,34 +1,35 @@
-import { v4 as uuidv4 } from 'uuid'
-import { useEffect, useMemo, useRef, useState } from 'react'
+/* eslint-disable react-hooks/exhaustive-deps */
+import { useEffect, useMemo, useState } from 'react'
 import useFetch from './useFetch'
 import {
+	createNewTodo,
 	findTodoById,
 	getIndexTodoById,
-	getTodosFromLocalStorage,
+	reorderTodos,
 	sortTodosByOrder,
+	updateTodo,
 } from '@/helpers/todoHelpers'
 import { API_BASE_URL, apiRouts, KEY_TASKS } from '@/constans/todo'
+import useLocalStorage from './useLocalStorage'
 
 const useTodosManager = () => {
-	const isSynchronizeRef = useRef(false)
 	const { isLoading, error, get, put, post, remove } = useFetch(API_BASE_URL)
 	const [todos, setTodos] = useState(() => [])
 	const [idTodoForRemove, setIdTodoForRemove] = useState(null)
 	const [isRemoveCompletedTodos, setIsRemoveCompletedTodos] = useState(false)
+	const { enableSynchronization, getLocalStorageData } = useLocalStorage(
+		KEY_TASKS,
+		todos,
+	)
 
 	const isHasCompletedTodos = useMemo(
 		() => todos.some(todo => todo.isComplete),
 		[todos],
 	)
 
-	const enableSynchronization = () => {
-		isSynchronizeRef.current = true
-	}
-
 	useEffect(() => {
 		const getTasks = async () => {
-			setTodos(sortTodosByOrder(getTodosFromLocalStorage(KEY_TASKS)))
-
+			setTodos(sortTodosByOrder(getLocalStorageData() ?? []))
 			try {
 				setTodos(sortTodosByOrder(await get(apiRouts.get)))
 				enableSynchronization()
@@ -37,13 +38,7 @@ const useTodosManager = () => {
 			}
 		}
 		getTasks()
-	}, [get])
-
-	useEffect(() => {
-		if (!isSynchronizeRef.current) return
-		localStorage.setItem(KEY_TASKS, JSON.stringify(todos))
-		isSynchronizeRef.current = false
-	}, [todos])
+	}, [])
 
 	const toggleCompleteTodo = id => {
 		const todoForUpdate = findTodoById(id, todos)
@@ -69,11 +64,7 @@ const useTodosManager = () => {
 		const todoForUpdate = findTodoById(id, todos)
 		if (!todoForUpdate) return
 
-		const todoModify = {
-			...todoForUpdate,
-			title: newTitle,
-			deadline: deadline ?? null,
-		}
+		const todoModify = updateTodo(todoForUpdate, newTitle, deadline)
 
 		updateTodos(todoModify)
 
@@ -86,14 +77,8 @@ const useTodosManager = () => {
 		}
 	}
 
-	const addTodo = async newTask => {
-		const todoTemp = {
-			id: `temp_${uuidv4()}`,
-			order: todos.length + 1,
-			createdAt: new Date().toISOString(),
-			...newTask,
-		}
-
+	const addTodo = async newTodo => {
+		const todoTemp = createNewTodo(newTodo, todos.length + 1)
 		setTodos(prevTasks => [...prevTasks, todoTemp])
 
 		try {
@@ -159,19 +144,11 @@ const useTodosManager = () => {
 	const changeOrderTodos = async (overId, activeId) => {
 		const overIndex = getIndexTodoById(overId, todos)
 		const activeIndex = getIndexTodoById(activeId, todos)
-
 		if (overIndex === -1 || activeIndex === -1 || overIndex === activeIndex) {
 			return
 		}
 
-		const copyTodos = [...todos]
-		const [movedTodo] = copyTodos.splice(activeIndex, 1)
-		copyTodos.splice(overIndex, 0, movedTodo)
-
-		const updateOrderTodos = copyTodos.map((todo, index) => ({
-			...todo,
-			order: index + 1,
-		}))
+		const updateOrderTodos = reorderTodos(todos, activeIndex, overIndex)
 
 		setTodos(updateOrderTodos)
 		enableSynchronization()
