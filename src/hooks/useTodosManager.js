@@ -96,6 +96,7 @@ const useTodosManager = () => {
 	const removeTodo = id => {
 		setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id))
 		enableSynchronization()
+
 		try {
 			remove(apiRouts.remove(id))
 		} catch (error) {

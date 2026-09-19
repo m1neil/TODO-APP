@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+@custom-variant no-hover {
+	@media (any-hover: none) {
+		@slot;
+	}
+}
+
 :root {
 	/* Background */
 	--color-bg: #f5f7fb;
@@ -157,7 +163,9 @@ body:has([data-theme="dark"]) {
 		font-size: var(--font-size);
 	}
 	button {
-		cursor: pointer;
+		&:not(:disabled) {
+			cursor: pointer;
+		}
 	}
 
 	input,
@@ -213,7 +221,7 @@ body:has([data-theme="dark"]) {
 	}
 
 	.button-plus {
-		@apply relative flex shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-all duration-300 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-primary dark:hover:bg-primary-hover w-14;
+		@apply relative flex shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-all duration-300 hover:not-disabled:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-primary dark:hover:not-disabled:bg-primary-hover w-14 disabled:bg-gray-400 disabled:cursor-not-allowed;
 		&::before,
 		&::after {
 			content: "";

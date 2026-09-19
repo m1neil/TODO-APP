@@ -49,11 +49,8 @@ function FormAddTodo({ addTodo }) {
 
 	const handleToggleIsListening = () => {
 		if (!recognition) return
-		if (isListening) {
-			stopListening()
-		} else {
-			beginListening()
-		}
+		if (isListening) stopListening()
+		else beginListening()
 	}
 
 	useLayoutEffect(() => {
@@ -69,18 +66,19 @@ function FormAddTodo({ addTodo }) {
 		const SpeechRecognition =
 			window.SpeechRecognition || window.webkitSpeechRecognition
 		if (!SpeechRecognition) return
+
 		const instanceSpeechRecognition = new SpeechRecognition()
 		instanceSpeechRecognition.lang = 'ru-RU'
 		instanceSpeechRecognition.continuous = true
 		instanceSpeechRecognition.interimResults = true
+
 		instanceSpeechRecognition.onresult = e => {
+			const { resultIndex, results } = e
 			let finalString = '',
 				tempString = ''
 
-			for (let i = e.resultIndex; i < e.results.length; i++) {
-				const transcript = e.results[i][0].transcript
-				console.log(transcript)
-
+			for (let i = resultIndex; i < results.length; i++) {
+				const transcript = results[i][0].transcript
 				if (e.results[i].isFinal) {
 					finalString += transcript
 				} else {
@@ -126,14 +124,17 @@ function FormAddTodo({ addTodo }) {
 					value={title}
 					type="text"
 					name="task"
-					onChange={e => setTitle(e.target.value)}
+					onChange={e => {
+						setTitle(e.target.value)
+						listeningText.current = e.target.value
+					}}
 					placeholder="Добавить задачу..."
 					className="h-13 w-full rounded-left border border-border bg-surface px-4 text-text placeholder:text-text-muted transition-all duration-300 outline-none"
 				/>
 				<button
 					type="button"
 					onClick={handleToggleIsListening}
-					className={`${isListening ? 'bg-red-600 border-red-600 text-gray-200 hover:bg-red-700 hover:border-red-700' : 'border-border bg-surface hover:bg-surface-hover text-gray-400 hover:text-primary '} relative flex min-h-full w-11 shrink-0 items-center justify-center self-stretch border-y text-[25px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`}
+					className={`${isListening ? 'bg-red-600 border-red-600 text-gray-200 hover:bg-red-700 hover:border-red-700' : 'border-border bg-surface hover:bg-surface-hover text-gray-400 hover:text-primary '} relative flex min-h-full w-11 shrink-0 items-center justify-center self-stretch border-y text-[25px] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`}
 					aria-label="toggle listening"
 				>
 					<span
@@ -145,6 +146,7 @@ function FormAddTodo({ addTodo }) {
 				</button>
 				<button
 					type="submit"
+					disabled={isListening}
 					aria-label="Добавить задачу"
 					className="button-plus rounded-right"
 				></button>

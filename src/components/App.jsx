@@ -2,9 +2,22 @@ import Header from './Header'
 import useTodosManager from '../hooks/useTodosManager'
 import ModalConfirm from './ModalConfirm'
 import { useToggleTheme } from './ToggleTheme'
-import MainContent from './MainContent'
+import NetworkNotification from './NetworkNotification'
+import NetworkProvider from '@/providers/NetworkProvider'
+import { lazy, Suspense } from 'react'
+import Loading from './Loading'
 
-function App() {
+const MainContent = lazy(() => import('./MainContent'))
+
+const App = () => {
+	return (
+		<NetworkProvider>
+			<AppContent />
+		</NetworkProvider>
+	)
+}
+
+function AppContent() {
 	const { theme, toggleTheme } = useToggleTheme()
 	const {
 		todos,
@@ -28,16 +41,19 @@ function App() {
 				data-theme={theme}
 			>
 				<Header toggleTheme={toggleTheme} />
-				<MainContent
-					todos={todos}
-					isHasCompletedTodos={isHasCompletedTodos}
-					addTodo={addTodo}
-					toggleCompleteTodo={toggleCompleteTodo}
-					handleTodoUpdate={handleTodoUpdate}
-					setIsRemoveCompletedTodos={setIsRemoveCompletedTodos}
-					setIdTodoForRemove={setIdTodoForRemove}
-					changeOrderTodos={changeOrderTodos}
-				/>
+				<NetworkNotification />
+				<Suspense fallback={<Loading />}>
+					<MainContent
+						todos={todos}
+						isHasCompletedTodos={isHasCompletedTodos}
+						addTodo={addTodo}
+						toggleCompleteTodo={toggleCompleteTodo}
+						handleTodoUpdate={handleTodoUpdate}
+						setIsRemoveCompletedTodos={setIsRemoveCompletedTodos}
+						setIdTodoForRemove={setIdTodoForRemove}
+						changeOrderTodos={changeOrderTodos}
+					/>
+				</Suspense>
 			</div>
 			<ModalConfirm
 				isOpen={idTodoForRemove !== null}

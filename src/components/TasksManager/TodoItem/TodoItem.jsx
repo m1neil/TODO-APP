@@ -70,12 +70,12 @@ function TodoItem({ todo, removeTodo, toggleComplete, handleTodoUpdate }) {
 		<article
 			ref={setNodeRef}
 			style={styles}
-			className="group rounded-xl border border-border bg-surface p-4 hover:border-primary/40 hover:shadow-md"
+			className="group not-last:mb-0.5"
 			{...attributes}
 		>
 			<div
 				ref={blockRef}
-				className="flex items-center gap-4 mb-0.5"
+				className="flex items-center gap-4 rounded-xl transition-all duration-300 border border-border bg-surface p-4 hover:border-primary/40 hover:shadow-md"
 			>
 				<button
 					type="button"
@@ -111,7 +111,7 @@ function TodoItem({ todo, removeTodo, toggleComplete, handleTodoUpdate }) {
 						)}
 					</div>
 				</div>
-				<div className="flex shrink-0 items-center gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+				<div className="flex shrink-0 items-center gap-2 not-no-hover:opacity-0 transition-opacity duration-300 group-hover:opacity-100">
 					<ButtonEditTodo onClick={() => setIsEdit(true)} />
 					<ButtonDeleteTodo onClick={() => removeTodo(id)} />
 				</div>
